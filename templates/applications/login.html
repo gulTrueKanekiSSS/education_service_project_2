@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Авторизация{% endblock %}
+{% block hero_title %}Войдите в личный кабинет{% endblock %}
+{% block hero_text %}После авторизации откроется список ваших заявок и форма создания нового обращения.{% endblock %}
+{% block content %}
+<div class="row justify-content-center auth-layout">
+    <div class="col-md-7 col-lg-5">
+        <div class="glass-card auth-card">
+            <div class="card-icon">🔐</div>
+            <h2 class="section-title text-center">Авторизация</h2>
+            <p class="section-subtitle text-center">Введите логин и пароль</p>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-floating app-field mb-3">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+                {% for error in form.non_field_errors %}<div class="alert alert-danger app-alert">{{ error }}</div>{% endfor %}
+                <button class="btn btn-gradient w-100" type="submit">Войти</button>
+            </form>
+            <div class="auth-switch">
+                <span>Еще не зарегистрированы?</span>
+                <a href="{% url 'applications:register' %}">Регистрация</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

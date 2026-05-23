@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Мои заявки{% endblock %}
+{% block hero_title %}Мои заявки на обучение{% endblock %}
+{% block hero_text %}Отслеживайте курсы, даты начала обучения, способы оплаты и текущие статусы обращений.{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Личный кабинет</span>
+        <h2 class="section-title">Мои заявки</h2>
+        <p class="section-subtitle">Здесь отображаются ранее созданные заявки и их актуальные статусы.</p>
+    </div>
+    <a class="btn btn-gradient" href="{% url 'applications:create' %}">+ Новая заявка</a>
+</div>
+
+{% if applications %}
+<div class="glass-card table-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Курс</th>
+                    <th>Дата начала</th>
+                    <th>Способ оплаты</th>
+                    <th>Статус</th>
+                    <th>Отзыв</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for application in applications %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ application.course_name }}</div>
+                        <div class="small text-muted">Заявка №{{ application.id }}</div>
+                    </td>
+                    <td>{{ application.start_date|date:'d.m.Y' }}</td>
+                    <td>{{ application.get_payment_method_display }}</td>
+                    <td>
+                        <span class="status-pill status-{{ application.status }}">{{ application.get_status_display }}</span>
+                    </td>
+                    <td>
+                        {% if application.review %}
+                            <span class="review-done">✓ Отзыв оставлен</span>
+                        {% else %}
+                            <a class="btn btn-soft btn-sm" href="{% url 'applications:review_create' application.id %}">Оставить отзыв</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📚</div>
+    <h3>Заявок пока нет</h3>
+    <p>Создайте первую заявку на образовательную услугу, чтобы она появилась в личном кабинете.</p>
+    <a class="btn btn-gradient" href="{% url 'applications:create' %}">Создать заявку</a>
+</div>
+{% endif %}
+{% endblock %}

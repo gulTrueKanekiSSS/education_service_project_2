@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Панель администратора{% endblock %}
+{% block hero_title %}Административная панель{% endblock %}
+{% block hero_text %}Просматривайте все заявки пользователей, отзывы и изменяйте статус обучения.{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Администратор</span>
+        <h2 class="section-title">Панель обработки заявок</h2>
+        <p class="section-subtitle">Просмотр всех заявок пользователей и изменение статусов.</p>
+    </div>
+</div>
+
+{% if applications %}
+<div class="glass-card table-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0 admin-table">
+            <thead>
+                <tr>
+                    <th>Пользователь</th>
+                    <th>Курс</th>
+                    <th>Дата начала</th>
+                    <th>Оплата</th>
+                    <th>Статус</th>
+                    <th>Отзыв</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for application in applications %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ application.user.full_name }}</div>
+                        <div class="small text-muted">{{ application.user.username }} · {{ application.user.phone }}</div>
+                    </td>
+                    <td>{{ application.course_name }}</td>
+                    <td>{{ application.start_date|date:'d.m.Y' }}</td>
+                    <td>{{ application.get_payment_method_display }}</td>
+                    <td><span class="status-pill status-{{ application.status }}">{{ application.get_status_display }}</span></td>
+                    <td>
+                        {% if application.review %}
+                            <span class="review-text" title="{{ application.review.text }}">{{ application.review.text|truncatechars:60 }}</span>
+                        {% else %}
+                            <span class="text-muted">Нет отзыва</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'applications:admin_status_update' application.id %}" class="status-form">
+                            {% csrf_token %}
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="in_progress" {% if application.status == 'in_progress' %}selected{% endif %}>Идет обучение</option>
+                                <option value="completed" {% if application.status == 'completed' %}selected{% endif %}>Обучение завершено</option>
+                            </select>
+                            <button class="btn btn-sm btn-gradient" type="submit">Сохранить</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🗂️</div>
+    <h3>Заявок пока нет</h3>
+    <p>Когда пользователи создадут заявки, они появятся в этой панели.</p>
+</div>
+{% endif %}
+{% endblock %}
